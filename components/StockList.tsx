@@ -33,29 +33,14 @@ export default function StockList() {
       return
     }
 
-    try {
-      const response = await fetch('/api/trade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          symbol: selectedStock.symbol,
-          action: action,
-          quantity: parseInt(quantity),
-        }),
-      })
-
-      const data = await response.json()
-
-      if (response.ok) {
-        setMessage({ type: 'success', text: data.message })
-        setQuantity('')
-        setSelectedStock(null)
-        setTimeout(() => setMessage(null), 3000)
-      } else {
-        setMessage({ type: 'error', text: data.error || 'Trade failed' })
-      }
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to execute trade' })
+    const result = executeTrade(selectedStock.symbol, action, parseInt(quantity))
+    if (result.success) {
+      setMessage({ type: 'success', text: result.message })
+      setQuantity('')
+      setSelectedStock(null)
+      setTimeout(() => setMessage(null), 3000)
+    } else {
+      setMessage({ type: 'error', text: result.message })
     }
   }
 
