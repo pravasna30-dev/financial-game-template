@@ -23,15 +23,19 @@ export async function POST(request: Request) {
     const user = store.getUser()
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
-    // Get stock from store
-    const stock = store.getStockBySymbol(symbol)
-    if (!stock) return NextResponse.json({ error: 'Stock not found' }, { status: 404 })
-
     // Get current price
     const simState = store.getSimulationState()
-    const currentDate = simState ? new Date(simState.current_date) : new Date()
+    if (!simState) return NextResponse.json({ error: 'Simulation not initialized' }, { status: 400 })
+
+    // Verify stock is part of the simulation
+    const selectedStock = simState.selected_stocks.find(s => s.symbol === symbol)
+    if (!selectedStock) return NextResponse.json({ error: 'Stock not found in current simulation' }, { status: 404 })
+
+    const currentDate = new Date(simState.current_date)
     const priceData = getPriceForDate(symbol, currentDate)
-    const currentPrice = priceData?.close || stock.current_price
+    const stock = store.getStockBySymbol(symbol)
+    const currentPrice = priceData?.close || stock?.current_price || 0
+    if (currentPrice <= 0) return NextResponse.json({ error: 'Price data unavailable for this stock' }, { status: 400 })
     const totalCost = currentPrice * quantity
 
     if (action === 'buy') {
