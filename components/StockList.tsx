@@ -12,24 +12,6 @@ interface Stock {
   change24h?: number
 }
 
-/**
- * TODO: Implement the trading functionality in StockList component
- * 
- * This component displays a list of stocks and allows users to buy/sell them.
- * You need to implement the handleTrade function to:
- * 1. Validate the trade (selected stock, quantity, action)
- * 2. Call the /api/trade endpoint with the trade data
- * 3. Handle the response (success or error)
- * 4. Update the UI with feedback
- * 5. Refresh the game data after a successful trade
- * 
- * Hints:
- * - Use fetch() to call the API endpoint
- * - The endpoint expects: { symbol, action: 'buy' | 'sell', quantity }
- * - Use useGame() hook to get executeTrade function or refreshData
- * - Show success/error messages using the message state
- * - Clear the form after successful trade
- */
 export default function StockList() {
   const { stocks, executeTrade, portfolio } = useGame()
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
@@ -44,65 +26,22 @@ export default function StockList() {
     return holding?.quantity || 0
   }
 
-  /**
-   * TODO: Implement handleTrade function
-   * 
-   * This function should:
-   * 1. Validate inputs (selectedStock, quantity > 0)
-   * 2. Call /api/trade endpoint with POST request
-   * 3. Handle response:
-   *    - On success: show success message, clear form, refresh data
-   *    - On error: show error message
-   * 4. Use the executeTrade function from useGame() hook if available,
-   *    OR implement fetch() call directly
-   */
   const handleTrade = async () => {
-    // TODO: Validate inputs
-    // if (!selectedStock || !quantity || parseInt(quantity) <= 0) {
-    //   setMessage({ type: 'error', text: 'Please select a stock and enter a valid quantity' })
-    //   return
-    // }
+    // Validate inputs
+    if (!selectedStock || !quantity || parseInt(quantity) <= 0) {
+      setMessage({ type: 'error', text: 'Please select a stock and enter a valid quantity' })
+      return
+    }
 
-    // TODO: Option 1 - Use executeTrade from useGame hook (if available)
-    // const result = executeTrade(selectedStock.symbol, action, parseInt(quantity))
-    // if (result.success) {
-    //   setMessage({ type: 'success', text: result.message })
-    //   setQuantity('')
-    //   setSelectedStock(null)
-    //   setTimeout(() => setMessage(null), 3000)
-    // } else {
-    //   setMessage({ type: 'error', text: result.message })
-    // }
-
-    // TODO: Option 2 - Call API directly with fetch()
-    // try {
-    //   const response = await fetch('/api/trade', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     body: JSON.stringify({
-    //       symbol: selectedStock.symbol,
-    //       action: action,
-    //       quantity: parseInt(quantity),
-    //     }),
-    //   })
-    //   
-    //   const data = await response.json()
-    //   
-    //   if (response.ok) {
-    //     setMessage({ type: 'success', text: data.message })
-    //     setQuantity('')
-    //     setSelectedStock(null)
-    //     setTimeout(() => setMessage(null), 3000)
-    //     // TODO: Refresh game data here
-    //   } else {
-    //     setMessage({ type: 'error', text: data.error || 'Trade failed' })
-    //   }
-    // } catch (error) {
-    //   setMessage({ type: 'error', text: 'Failed to execute trade' })
-    // }
-
-    // Placeholder - remove this when implementing
-    setMessage({ type: 'error', text: 'Trade functionality not implemented yet' })
+    const result = executeTrade(selectedStock.symbol, action, parseInt(quantity))
+    if (result.success) {
+      setMessage({ type: 'success', text: result.message })
+      setQuantity('')
+      setSelectedStock(null)
+      setTimeout(() => setMessage(null), 3000)
+    } else {
+      setMessage({ type: 'error', text: result.message })
+    }
   }
 
   return (

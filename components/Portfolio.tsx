@@ -1,107 +1,53 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useGame } from '@/lib/game-context'
 
-/**
- * TODO: Implement portfolio data fetching and display
- * 
- * This component should:
- * 1. Fetch portfolio data from /api/portfolio endpoint
- * 2. Display user balance
- * 3. Display holdings (stocks owned)
- * 4. Calculate and show profit/loss
- * 5. Handle loading and error states
- * 
- * Hints:
- * - Use useEffect to fetch data when component mounts
- * - Use fetch() to call /api/portfolio
- * - The useGame() hook might already provide portfolio data - check if portfolio is available
- * - If using useGame(), you might not need to fetch separately
- * - Calculate profit: portfolio.totalValue - 10000 (starting balance)
- * - Calculate profit percentage: (profit / 10000) * 100
- */
 export default function Portfolio() {
   const { portfolio } = useGame()
   const [holdingsExpanded, setHoldingsExpanded] = useState(true)
-  // TODO: Add state for loading and error if fetching directly
-  // const [loading, setLoading] = useState(true)
-  // const [error, setError] = useState<string | null>(null)
-  // const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null)
 
-  /**
-   * TODO: If portfolio is not available from useGame(), implement fetch
-   * 
-   * useEffect(() => {
-   *   const fetchPortfolio = async () => {
-   *     try {
-   *       setLoading(true)
-   *       const response = await fetch('/api/portfolio')
-   *       const data = await response.json()
-   *       
-   *       if (response.ok) {
-   *         setPortfolioData(data)
-   *       } else {
-   *         setError(data.error || 'Failed to load portfolio')
-   *       }
-   *     } catch (error) {
-   *       setError('Failed to fetch portfolio')
-   *     } finally {
-   *       setLoading(false)
-   *     }
-   *   }
-   *   
-   *   fetchPortfolio()
-   * }, [])
-   */
-
-  // Use portfolio from useGame() hook if available, otherwise use fetched data
-  const displayPortfolio = portfolio // || portfolioData
+  const displayPortfolio = portfolio
 
   if (!displayPortfolio) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-        <p className="text-gray-500 dark:text-gray-400">No portfolio data</p>
-        {/* TODO: Show loading state */}
-        {/* TODO: Show error state */}
+        <p className="text-gray-500 dark:text-gray-400">Loading portfolio...</p>
       </div>
     )
   }
 
-  // TODO: Calculate profit/loss
-  // const profit = displayPortfolio.totalValue - 10000 // Starting balance
-  // const profitPercent = ((profit / 10000) * 100).toFixed(2)
+  // Calculate profit/loss
+  const profit = displayPortfolio.totalValue - 10000
+  const profitPercent = ((profit / 10000) * 100).toFixed(2)
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
         Portfolio
       </h2>
-      
+
       <div className="space-y-4">
         <div>
           <p className="text-sm text-gray-600 dark:text-gray-400">Cash Balance</p>
-          {/* TODO: Display balance */}
           <p className="text-2xl font-semibold text-gray-900 dark:text-white">
             ${displayPortfolio.balance.toFixed(2)}
           </p>
         </div>
 
-        {/* TODO: Add total portfolio value display */}
-        {/* <div>
+        <div>
           <p className="text-sm text-gray-600 dark:text-gray-400">Total Portfolio Value</p>
           <p className="text-2xl font-semibold text-gray-900 dark:text-white">
             ${displayPortfolio.totalValue.toFixed(2)}
           </p>
-        </div> */}
+        </div>
 
-        {/* TODO: Add profit/loss display */}
-        {/* <div>
+        <div>
           <p className="text-sm text-gray-600 dark:text-gray-400">Profit/Loss</p>
           <p className={`text-xl font-semibold ${profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
             {profit >= 0 ? '+' : ''}${profit.toFixed(2)} ({profitPercent}%)
           </p>
-        </div> */}
+        </div>
 
         <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
           <button
@@ -130,7 +76,6 @@ export default function Portfolio() {
                 </p>
               ) : (
                 <div className="space-y-2">
-                  {/* TODO: Display holdings */}
                   {displayPortfolio.holdings.map((holding) => (
                     <div
                       key={holding.symbol}
